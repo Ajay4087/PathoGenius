@@ -127,6 +127,12 @@ export interface PrintSettings {
   unitSystem: UnitSystem
 }
 
+export interface SavedReportRecord extends SavedReport {
+  id: string
+  createdAt: string
+  updatedAt: string
+}
+
 export interface SavedReport {
   version: typeof REPORT_VERSION
   patient: Patient

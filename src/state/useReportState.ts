@@ -4,6 +4,7 @@ import type { ActiveTest, Gender, Patient, PrintSettings, ResultFlag, WidalAntig
 import { flagNumeric, referenceFor, reflagValues, roundTo, withDerivedValues } from '../utils/calculations.ts'
 import { findDlcWarning } from '../utils/pagination.ts'
 import { createPatient, createPrintSettings, downloadJson, parseSavedReport, reportBasename, toSavedReport } from '../utils/reportIO.ts'
+import { saveReportToStorage, loadReportFromStorage, restoreReportToStorage } from '../utils/reportStorageIntegration.ts'
 
 function isGender(value: string): value is Gender {
   return value === 'Male' || value === 'Female' || value === 'Other'
@@ -155,9 +156,9 @@ export function useReportState() {
   }, [])
 
   const saveReport = useCallback(() => {
-    const report = toSavedReport(patient, tests, printSettings)
+    const report = saveReportToStorage(patient, tests, printSettings)
     downloadJson(report, reportBasename(patient))
-    setNotice('Report saved as JSON on this computer.')
+    setNotice('Report saved to local records.')
   }, [patient, tests, printSettings])
 
   const loadReportText = useCallback((raw: string) => {

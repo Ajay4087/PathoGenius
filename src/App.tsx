@@ -7,9 +7,11 @@ import { AdSlot } from './components/layout/AdSlot.tsx'
 import { TopNavbar } from './components/layout/TopNavbar.tsx'
 import { LayoutSettings } from './components/preview/LayoutSettings.tsx'
 import { ReportPreview } from './components/preview/ReportPreview.tsx'
+import { ReportHistoryDrawer } from './components/history/ReportHistoryDrawer.tsx'
 import { useReportState } from './state/useReportState.ts'
 import { exportReportPdf, printReport } from './utils/pdfGenerator.ts'
 import { reportBasename } from './utils/reportIO.ts'
+import type { SavedReportRecord } from './types/report.types.ts'
 
 type RightTab = 'preview' | 'layout'
 
@@ -24,6 +26,7 @@ export default function App() {
   const [rightTab, setRightTab] = useState<RightTab>('preview')
   const [zoom, setZoom] = useState(1)
   const [busy, setBusy] = useState(false)
+  const [isHistoryOpen, setIsHistoryOpen] = useState(false)
   const platformLabel = window.pathogenius ? 'Desktop' : 'Browser preview'
 
   useEffect(() => {
@@ -46,6 +49,10 @@ export default function App() {
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [report.saveReport])
+
+  const handleLoadReport = (reportData: SavedReportRecord) => {
+    report.loadReportText(JSON.stringify(reportData))
+  }
 
   async function handleExport() {
     const previousZoom = zoom
@@ -171,6 +178,12 @@ export default function App() {
         </section>
         {report.printSettings.showAds ? <AdSlot side="right" /> : null}
       </div>
+
+      <ReportHistoryDrawer
+        isOpen={isHistoryOpen}
+        onClose={() => setIsHistoryOpen(false)}
+        onLoadReport={handleLoadReport}
+      />
     </div>
   )
 }

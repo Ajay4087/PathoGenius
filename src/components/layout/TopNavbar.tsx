@@ -1,4 +1,4 @@
-import { FileDown, FlaskConical, FolderOpen, Printer, Save } from 'lucide-react'
+import { FileDown, FlaskConical, FolderOpen, Printer, Save, History } from 'lucide-react'
 import { useRef } from 'react'
 import { Button } from '../ui/Button.tsx'
 
@@ -29,6 +29,18 @@ export function TopNavbar({ onExportPdf, onPrint, onSave, onLoadText, busy, plat
         <Button variant="secondary" icon={<Save size={14} />} onClick={onSave} title="Save report JSON (Ctrl+S)">
           Save JSON
         </Button>
+        <input
+          ref={fileRef}
+          type="file"
+          accept="application/json,.json"
+          className="hidden"
+          onChange={(event) => {
+            const file = event.target.files?.[0]
+            event.target.value = ''
+            if (!file) return
+            void file.text().then(onLoadText)
+          }}
+        />
         <Button
           variant="secondary"
           icon={<FolderOpen size={14} />}
@@ -43,18 +55,6 @@ export function TopNavbar({ onExportPdf, onPrint, onSave, onLoadText, busy, plat
         <Button variant="primary" icon={<FileDown size={14} />} onClick={onExportPdf} disabled={busy}>
           {busy ? 'Exporting…' : 'Export PDF'}
         </Button>
-        <input
-          ref={fileRef}
-          type="file"
-          accept="application/json,.json"
-          className="hidden"
-          onChange={(event) => {
-            const file = event.target.files?.[0]
-            event.target.value = ''
-            if (!file) return
-            void file.text().then(onLoadText)
-          }}
-        />
       </div>
     </header>
   )
